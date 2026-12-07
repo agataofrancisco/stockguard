@@ -42,7 +42,9 @@ def test_database_url():
     """URL da base de dados de testes (cria a base de dados se necessário)."""
     base_url = DATABASE_URL.rsplit("/", 1)[0]
     db_url = f"{base_url}/{TEST_DB}"
-    engine = create_engine(base_url, isolation_level="AUTOCOMMIT")
+    # A URL sem nome da base tenta ligar a uma base com o nome do utilizador,
+    # que não existe necessariamente no PostgreSQL do CI.
+    engine = create_engine(DATABASE_URL, isolation_level="AUTOCOMMIT")
     with engine.connect() as conn:
         conn.execute(text(f'DROP DATABASE IF EXISTS "{TEST_DB}"'))
         conn.execute(text(f'CREATE DATABASE "{TEST_DB}"'))
