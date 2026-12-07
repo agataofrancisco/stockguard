@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cd backend && pip install ruff==0.8.5
+      - run: cd backend && ruff check app tests
+      - run: cd backend && ruff format --check app tests
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cd backend && pip install pyright==1.1.376
+      - run: cd backend && pyright app
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: stockguard
+          POSTGRES_PASSWORD: stockguard
+          POSTGRES_DB: stockguard
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U stockguard -d stockguard"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cd backend && pip install -e .[dev]
+      - run: cd backend && alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+psycopg://stockguard:stockguard@localhost:5432/stockguard
+      - run: cd backend && pytest -m "unit or integration" -q
+        env:
+          DATABASE_URL: postgresql+psycopg://stockguard:stockguard@localhost:5432/stockguard
