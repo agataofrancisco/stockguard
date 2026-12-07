@@ -8,8 +8,6 @@ mesmo tempo.
 
 from __future__ import annotations
 
-from decimal import Decimal
-
 from sqlalchemy.orm import Session
 
 from ..db.models import Order, OrderStatus, Product
@@ -27,12 +25,7 @@ def purchase(session: Session, product_id: int, quantity: int) -> Order:
     # Bloqueia a linha do produto para esta transação. Outras transações que
     # tentarem comprar o mesmo produto esperarão ou receberão erro de lock,
     # garantindo que apenas uma decremente o stock até esgotar.
-    product = (
-        session.query(Product)
-        .filter(Product.id == product_id)
-        .with_for_update()
-        .first()
-    )
+    product = session.query(Product).filter(Product.id == product_id).with_for_update().first()
 
     if product is None:
         raise InsufficientStockError("product_not_found")

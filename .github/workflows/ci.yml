@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 jobs:
   lint:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: cd backend && pip install pyright==1.1.376
+      - run: cd backend && pip install -e .[dev]
       - run: cd backend && pyright app
 
   test:
@@ -52,6 +52,6 @@ jobs:
       - run: cd backend && alembic upgrade head
         env:
           DATABASE_URL: postgresql+psycopg://stockguard:stockguard@localhost:5432/stockguard
-      - run: cd backend && pytest -m "unit or integration" -q
+      - run: cd backend && pytest -q --import-mode=importlib
         env:
           DATABASE_URL: postgresql+psycopg://stockguard:stockguard@localhost:5432/stockguard

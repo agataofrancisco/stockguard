@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from .products.router import router as products_router
 from .orders.router import router as orders_router
+from .products.router import router as products_router
 
 
 def create_app() -> FastAPI:

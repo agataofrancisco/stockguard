@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Iterator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -19,7 +19,9 @@ def get_engine(database_url: str | None = None):
     url = database_url or settings.database_url
     if _engine is None or (database_url is not None and database_url != settings.database_url):
         _engine = create_engine(url, pool_pre_ping=True, future=True)
-        _session_factory = sessionmaker(bind=_engine, class_=Session, expire_on_commit=False, future=True)
+        _session_factory = sessionmaker(
+            bind=_engine, class_=Session, expire_on_commit=False, future=True
+        )
     return _engine
 
 

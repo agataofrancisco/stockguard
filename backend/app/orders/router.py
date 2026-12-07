@@ -5,7 +5,6 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, status
 
 from ..db.session import session_scope
-from ..db.models import Order
 from .schemas import OrderCreate, OrderOut, PurchaseResult
 from .service import InsufficientStockError, get_order, list_orders, purchase
 
@@ -23,11 +22,13 @@ def create_order(order_in: OrderCreate):
         try:
             order = purchase(session, order_in.product_id, order_in.quantity)
         except InsufficientStockError as exc:
-            detail = "product_not_found" if str(exc) == "product_not_found" else "insufficient_stock"
+            detail = (
+                "product_not_found" if str(exc) == "product_not_found" else "insufficient_stock"
+            )
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=detail,
-            )
+            ) from None
         session.refresh(order.product)
         return PurchaseResult(
             order_id=order.id,

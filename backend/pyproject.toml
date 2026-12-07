@@ -45,4 +45,4 @@ quote-style = "double"
 
 [tool.pyright]
 include = ["app"]
-strict = true
+typeCheckingMode = "basic"

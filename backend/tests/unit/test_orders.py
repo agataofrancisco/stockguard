@@ -1,13 +1,13 @@
 """Testes de unidade para compra atômica (sem banco de dados real)."""
 
-from app.db.models import Product, OrderStatus
-from app.orders.service import purchase, InsufficientStockError
+from app.db.models import OrderStatus, Product
+from app.orders.service import InsufficientStockError, purchase
 
 
 def test_compra_decrementa_stock():
+    from app.db.base import Base
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
-    from app.db.base import Base
 
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
@@ -24,9 +24,9 @@ def test_compra_decrementa_stock():
 
 
 def test_compra_stock_insuficiente_levanta_erro():
+    from app.db.base import Base
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
-    from app.db.base import Base
 
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)

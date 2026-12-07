@@ -47,6 +47,8 @@ pytest -m integration          # integração contra PostgreSQL real
 pytest -q                      # todos
 ```
 
+O teste concorrente em `backend/tests/integration/test_atomic_purchase.py` executa duas compras simultâneas da última unidade contra PostgreSQL real. O resultado local e as limitações estão em [docs/case-study.md](docs/case-study.md).
+
 ## Variáveis de ambiente
 
 Ver `backend/.env.example`.

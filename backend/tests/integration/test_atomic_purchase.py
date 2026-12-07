@@ -3,10 +3,9 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
-from fastapi.testclient import TestClient
-
-from app.db.session import dispose_engine, get_engine, get_session_factory
+from app.db.session import dispose_engine, get_engine
 from app.main import create_app
+from fastapi.testclient import TestClient
 
 
 def _override_db(db_url):
@@ -20,12 +19,15 @@ def test_criar_produto_e_comprar_ultimo_item(test_database_url, db_session):
     client = TestClient(app)
 
     # Criar produto com stock 1
-    resp = client.post("/products", json={
-        "sku": "LAST-001",
-        "name": "Último Item",
-        "price": 99.99,
-        "stock": 1,
-    })
+    resp = client.post(
+        "/products",
+        json={
+            "sku": "LAST-001",
+            "name": "Último Item",
+            "price": 99.99,
+            "stock": 1,
+        },
+    )
     assert resp.status_code == 201, resp.text
     produto_id = resp.json()["id"]
 
@@ -55,9 +57,7 @@ def test_duas_compras_simultaneas_do_ultimo_item(test_database_url, db_session):
     def buy() -> int:
         with TestClient(app) as worker_client:
             ready.wait()
-            response = worker_client.post(
-                "/orders", json={"product_id": product_id, "quantity": 1}
-            )
+            response = worker_client.post("/orders", json={"product_id": product_id, "quantity": 1})
             return response.status_code
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -77,18 +77,24 @@ def test_sku_duplicado_devolve_409(test_database_url, db_session):
     app = create_app()
     client = TestClient(app)
 
-    client.post("/products", json={
-        "sku": "DUP-001",
-        "name": "Produto A",
-        "price": 10.0,
-        "stock": 5,
-    })
-    r = client.post("/products", json={
-        "sku": "DUP-001",
-        "name": "Produto B",
-        "price": 20.0,
-        "stock": 3,
-    })
+    client.post(
+        "/products",
+        json={
+            "sku": "DUP-001",
+            "name": "Produto A",
+            "price": 10.0,
+            "stock": 5,
+        },
+    )
+    r = client.post(
+        "/products",
+        json={
+            "sku": "DUP-001",
+            "name": "Produto B",
+            "price": 20.0,
+            "stock": 3,
+        },
+    )
     assert r.status_code == 409, r.text
 
 

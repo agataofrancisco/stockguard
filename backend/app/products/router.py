@@ -5,7 +5,6 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, status
 
 from ..db.session import session_scope
-from ..db.models import Product
 from .schemas import ProductCreate, ProductOut, ProductUpdate
 from .service import create_product, get_product, get_product_by_sku, list_products, update_product
 

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel, Field, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class OrderCreate(BaseModel):
@@ -15,10 +17,10 @@ class OrderOut(BaseModel):
     id: int
     product_id: int
     quantity: int
-    unit_price: str
-    total_price: str
+    unit_price: Decimal
+    total_price: Decimal
     status: str
-    created_at: str
+    created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 

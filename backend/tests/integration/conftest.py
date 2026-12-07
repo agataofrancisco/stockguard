@@ -49,6 +49,9 @@ def test_database_url():
         conn.execute(text(f'DROP DATABASE IF EXISTS "{TEST_DB}"'))
         conn.execute(text(f'CREATE DATABASE "{TEST_DB}"'))
     engine.dispose()
+    # O env.py do Alembic lê DATABASE_URL diretamente e substituiria a URL
+    # configurada abaixo; apontá-lo à base isolada criada para os testes.
+    os.environ["DATABASE_URL"] = db_url
     return db_url
 
 
@@ -62,7 +65,7 @@ def db_session(test_database_url):
     alembic_cfg.set_main_option("sqlalchemy.url", test_database_url)
     command.upgrade(alembic_cfg, "head")
 
-    from app.db.session import get_engine, get_session_factory, dispose_engine
+    from app.db.session import dispose_engine, get_engine, get_session_factory
 
     get_engine(test_database_url)
     factory = get_session_factory(test_database_url)
