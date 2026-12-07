@@ -1,5 +1,8 @@
 """Testes de integração contra PostgreSQL real para compras atômicas."""
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
 from fastapi.testclient import TestClient
 
 from app.db.session import dispose_engine, get_engine, get_session_factory
@@ -34,6 +37,39 @@ def test_criar_produto_e_comprar_ultimo_item(test_database_url, db_session):
     # Segunda compra falha (stock esgotado)
     r2 = client.post("/orders", json={"product_id": produto_id, "quantity": 1})
     assert r2.status_code == 409, r2.text
+
+
+def test_duas_compras_simultaneas_do_ultimo_item(test_database_url, db_session):
+    """Duas transações independentes disputam a mesma unidade em PostgreSQL."""
+    _override_db(test_database_url)
+    app = create_app()
+    client = TestClient(app)
+    created = client.post(
+        "/products",
+        json={"sku": "RACE-001", "name": "Última unidade", "price": 99.99, "stock": 1},
+    )
+    assert created.status_code == 201, created.text
+    product_id = created.json()["id"]
+    ready = Barrier(3, timeout=10)
+
+    def buy() -> int:
+        with TestClient(app) as worker_client:
+            ready.wait()
+            response = worker_client.post(
+                "/orders", json={"product_id": product_id, "quantity": 1}
+            )
+            return response.status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(buy)
+        second = pool.submit(buy)
+        ready.wait()
+        statuses = sorted((first.result(timeout=15), second.result(timeout=15)))
+
+    assert statuses == [201, 409]
+    product = client.get(f"/products/{product_id}")
+    assert product.status_code == 200
+    assert product.json()["stock"] == 0
 
 
 def test_sku_duplicado_devolve_409(test_database_url, db_session):
